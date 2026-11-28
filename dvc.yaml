@@ -1,0 +1,9 @@
+stages:
+  get_data:
+    cmd: uv run python -m src.get_data
+    deps:
+      - src/get_data.py
+    params:
+      - data.version
+    outs:
+      - data/raw/winequality-red.csv
