@@ -7,3 +7,30 @@ stages:
       - data.version
     outs:
       - data/raw/winequality-red.csv
+
+  prepare:
+    cmd: uv run python -m src.prepare
+    deps:
+      - src/prepare.py
+      - data/raw/winequality-red.csv
+    params:
+      - prepare.test_size
+      - prepare.random_state
+    outs:
+      - data/prepared/train.csv
+      - data/prepared/test.csv
+
+  train:
+    cmd: uv run python -m src.train
+    deps:
+      - src/train.py
+      - data/prepared/train.csv
+      - data/prepared/test.csv
+    params:
+      - train.random_state
+      - train.max_iter
+    outs:
+      - artifacts/model.pkl
+    metrics:
+      - artifacts/metrics.json:
+          cache: false
