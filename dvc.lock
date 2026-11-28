@@ -1,0 +1,17 @@
+schema: '2.0'
+stages:
+  get_data:
+    cmd: uv run python -m src.get_data
+    deps:
+    - path: src/get_data.py
+      hash: md5
+      md5: 5c2e4b546b15e01b71a9bac9f9c44581
+      size: 1622
+    params:
+      params.yaml:
+        data.version: 1
+    outs:
+    - path: data/raw/winequality-red.csv
+      hash: md5
+      md5: 04f080035b3a88739000beda2b0a9ab6
+      size: 93599
