@@ -1,73 +1,60 @@
-"""Загрузка датасета в data/raw/."""
+"""Загрузка датасета Wine Quality (red/white) по data.version из params.yaml."""
 
-import sys
+import io
 import urllib.request
 import zipfile
 from pathlib import Path
 
 import pandas as pd
+import yaml
 
-DATA_URL = "https://archive.ics.uci.edu/static/public/186/wine+quality.zip"
-RAW_DIR = Path("data") / "raw"
-CSV_NAME = "winequality-red.csv"
-EXPECTED_COLUMNS = [
-    "fixed acidity",
-    "volatile acidity",
-    "citric acid",
-    "residual sugar",
-    "chlorides",
-    "free sulfur dioxide",
-    "total sulfur dioxide",
-    "density",
-    "pH",
-    "sulphates",
-    "alcohol",
-    "quality",
-]
-EXPECTED_ROWS = 1599
+RAW_DIR = Path("data/raw")
+OUT_PATH = RAW_DIR / "winequality-red.csv"
+PARAMS_PATH = Path("params.yaml")
+ARCHIVE_URL = "https://archive.ics.uci.edu/static/public/186/wine+quality.zip"
+
+FILES = {1: "winequality-red.csv", 2: "winequality-white.csv"}
 
 
-# скачка
-def download_and_extract() -> Path:
-    """Скачиваем zip и распаковываем CSV с красным вином"""
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
-    target_path = RAW_DIR / CSV_NAME
-    zip_path = RAW_DIR / "wine_quality.zip"
-
-    print(f"Скачивается датасет: {DATA_URL}")
-    urllib.request.urlretrieve(DATA_URL, zip_path)
-
-    with zipfile.ZipFile(zip_path) as archive:
-        archive.extract(CSV_NAME, RAW_DIR)
-    zip_path.unlink()
-    return target_path
+def load_params() -> dict:
+    with open(PARAMS_PATH, encoding="utf-8") as f:
+        return yaml.safe_load(f)["data"]
 
 
-def validate(path: Path) -> pd.DataFrame:
-    """Проверка существования датасета и, что он нужной формы, нужные имена колонок"""
-    if not path.is_file():
-        raise FileNotFoundError(f"Ожидался файл {path}, но он не создан")
-    df = pd.read_csv(path, sep=";")
-    if df.shape != (EXPECTED_ROWS, len(EXPECTED_COLUMNS)):
-        raise ValueError(
-            f"Ожидалось {EXPECTED_ROWS} строк и {len(EXPECTED_COLUMNS)} колонок, "
-            f"получено: {df.shape[0]} строк и {df.shape[1]} колонок"
-        )
-    if list(df.columns) != EXPECTED_COLUMNS:
-        raise ValueError("Названия колонок не совпадают с ожидаемыми")
-    return df
-
-
-# основной запуск - на скачку, проверка и готовность
 def main() -> None:
-    path = download_and_extract()
-    df = validate(path)
-    print(f"Готово: {path} ({df.shape[0]} строк и {df.shape[1]} колонок)")
+    version = load_params()["version"]
+    filename = FILES[version]
+
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(ARCHIVE_URL) as resp:
+        data = resp.read()
+    with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        with zf.open(filename) as f:
+            df = pd.read_csv(f, sep=";")
+
+    expected = {
+        "fixed acidity",
+        "volatile acidity",
+        "citric acid",
+        "residual sugar",
+        "chlorides",
+        "free sulfur dioxide",
+        "total sulfur dioxide",
+        "density",
+        "pH",
+        "sulphates",
+        "alcohol",
+        "quality",
+    }
+    if set(df.columns) != expected:
+        raise ValueError(f"Unexpected columns: {set(df.columns) ^ expected}")
+
+    df.to_csv(OUT_PATH, sep=";", index=False)
+    print(
+        f"Saved {len(df)} rows x {df.shape[1]} cols to {OUT_PATH} "
+        f"(version={version}, source={filename})"
+    )
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception as exc:
-        print(f"ОШИБКА загрузки данных: {exc}", file=sys.stderr)
-        sys.exit(1)
+    main()

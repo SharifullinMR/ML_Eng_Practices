@@ -1,0 +1,10 @@
+data:
+  version: 1
+
+prepare:
+  test_size: 0.2
+  random_state: 42
+
+train:
+  random_state: 42
+  max_iter: 1000

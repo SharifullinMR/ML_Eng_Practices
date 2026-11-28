@@ -5,8 +5,10 @@ description = "ML project (HW-1)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "dvc>=3.67.1",
     "joblib>=1.4",
     "pandas>=2.2",
+    "pyyaml>=6.0.3",
     "scikit-learn>=1.6",
 ]
 
