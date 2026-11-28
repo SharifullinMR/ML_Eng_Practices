@@ -32,10 +32,10 @@
 ## Скриншоты
 
 ### 1. Загрузка данных
-![download_data](images/download_data.png)
+![download_data_HW-1](images/download_data_HW-1.png)
 
 ### 2. Успешный pre-commit
-![pre-commit](images/success_pre-commit.png)
+![pre-commit](images/success_pre-commit_HW-1.png)
 
 ### 3. Обучение и артефакты
-![train](images/result_train.png)
+![train](images/result_train_HW-1.png)
