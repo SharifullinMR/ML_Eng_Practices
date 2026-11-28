@@ -1,7 +1,6 @@
 """Обучение на подготовленных данных; артефакты идут в artifacts/."""
 
 import json
-from datetime import datetime
 from pathlib import Path
 
 import joblib
@@ -53,7 +52,6 @@ def main() -> None:
     joblib.dump(model, ARTIFACTS_DIR / "model.pkl")
 
     report = {
-        "timestamp": datetime.now().isoformat(timespec="seconds"),
         "n_train": len(x_train),
         "n_test": len(x_test),
         "model": "LogisticRegression",
