@@ -29,7 +29,7 @@ git checkout data-v1
 uv run dvc checkout
 uv run python -c "import pandas as pd; print(pd.read_csv('data/raw/winequality-red.csv', sep=';').shape)"
 ```
-![version_datav1](version_recovery_v1_HW-2.png)
+![version_datav1](images/version_recovery_v1_HW-2.png)
 
 **data-v2: белое вино:**
 
@@ -39,7 +39,7 @@ uv run dvc checkout
 uv run python -c "import pandas as pd; print(pd.read_csv('data/raw/winequality-red.csv', sep=';').shape)"
 ```
 
-![version_datav2](version_recovery_v2_HW-2.png)
+![version_datav2](images/version_recovery_v2_HW-2.png)
 
 ## Теги
 
