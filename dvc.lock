@@ -9,19 +9,19 @@ stages:
       size: 1622
     params:
       params.yaml:
-        data.version: 1
+        data.version: 2
     outs:
     - path: data/raw/winequality-red.csv
       hash: md5
-      md5: 04f080035b3a88739000beda2b0a9ab6
-      size: 93599
+      md5: 327d98c335fdb271755d60d67358d6a5
+      size: 292287
   prepare:
     cmd: uv run python -m src.prepare
     deps:
     - path: data/raw/winequality-red.csv
       hash: md5
-      md5: 04f080035b3a88739000beda2b0a9ab6
-      size: 93599
+      md5: 327d98c335fdb271755d60d67358d6a5
+      size: 292287
     - path: src/prepare.py
       hash: md5
       md5: 52d015957ac3f38ea1a288c6192757a3
@@ -33,23 +33,23 @@ stages:
     outs:
     - path: data/prepared/test.csv
       hash: md5
-      md5: e57729e76af35b8b28a0a2fcb49398f1
-      size: 18863
+      md5: ba06ab19075d4c951834fd4d6083b5c2
+      size: 58676
     - path: data/prepared/train.csv
       hash: md5
-      md5: fbee790d3ac016b4c33a71b9e4123aad
-      size: 74881
+      md5: 472d403b50181c111d5b6af8d77d4bb1
+      size: 233756
   train:
     cmd: uv run python -m src.train
     deps:
     - path: data/prepared/test.csv
       hash: md5
-      md5: e57729e76af35b8b28a0a2fcb49398f1
-      size: 18863
+      md5: ba06ab19075d4c951834fd4d6083b5c2
+      size: 58676
     - path: data/prepared/train.csv
       hash: md5
-      md5: fbee790d3ac016b4c33a71b9e4123aad
-      size: 74881
+      md5: 472d403b50181c111d5b6af8d77d4bb1
+      size: 233756
     - path: src/train.py
       hash: md5
       md5: d40b7646e98ae6ca3bc5e22ee97fe3a5
@@ -61,9 +61,9 @@ stages:
     outs:
     - path: artifacts/metrics.json
       hash: md5
-      md5: 9da09389b59fa0e3bb1cb53ac61def6f
-      size: 247
+      md5: f88331b45e14e00a1ead53fc553aa4bb
+      size: 246
     - path: artifacts/model.pkl
       hash: md5
-      md5: a75445b9f25a9a59da622cbfe5197163
+      md5: a0bb300930f6c46daf018efeb333bcfe
       size: 2081
