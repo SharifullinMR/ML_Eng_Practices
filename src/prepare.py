@@ -41,7 +41,7 @@ def main() -> None:
 
     print(
         f"Train: {train_df.shape[0]}, Test: {test_df.shape[0]}, "
-        f"target mean (train): {train_df['target'].mean():.3f}"
+        f"target (train): {train_df['target'].mean():.3f}"
     )
 
 
