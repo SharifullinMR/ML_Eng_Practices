@@ -8,3 +8,5 @@ artifacts/
 *.log
 .env
 .idea/
+mlruns/
+mlflow.db

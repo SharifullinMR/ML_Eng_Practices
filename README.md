@@ -15,7 +15,7 @@ target - (quality >= 6).
 ## Установка
 
 ```bash
-git clone https://github.com/SharifullinMR/ml-project.git
+git clone https://github.com/SharifullinMR/ML_Eng_Practices.git
 cd ml-project
 uv sync
 ```
@@ -53,7 +53,7 @@ uv run python -m src.train
 ## Последовательность команд для проверки проекта:
 ```bash
 cd %USERPROFILE%
-git clone https://github.com/USERNAME/ml-project.git ML-project-check
+git clone https://github.com/SharifullinMR/ML_Eng_Practices.git ML-project-check
 cd ML-project-check
 uv sync
 uv run python -m src.get_data
@@ -137,9 +137,9 @@ ml-project/
 │ └── prepared/ # DVC output, в Git не попадает
 ├── artifacts/ # model.pkl, metrics.json (DVC output)
 └── reports/
-├── hw-1.md # отчёт по ДЗ-1
-├── hw-2.md # отчёт по ДЗ-2
-└── images/ # скриншоты по домашним работам
+    ├── hw-1.md # отчёт по ДЗ-1
+    ├── hw-2.md # отчёт по ДЗ-2
+    └── images/ # скриншоты по домашним работам
 
 ```
 
@@ -147,3 +147,79 @@ ml-project/
 
 - ДЗ-1: [tag `hw-1`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-1), отчёт в [`reports/hw-1.md`](reports/hw-1.md)
 - ДЗ-2: [tag `hw-2`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-2), отчёт в [`reports/hw-2.md`](reports/hw-2.md)
+
+# ДЗ 3. Трекинг экспериментов (MLflow)
+
+### Что проделано:
+ Трекинг экспериментов на подготовленной версии датасета (data-v2, белое вино) из ДЗ-2.
+
+- src/experiments.py: один запуск создаёт три run в локальном MLflow
+  baseline (LogisticRegression, модель из ДЗ 1/2) и две новых (RandomForest, GradientBoosting).
+- Для каждого run записаны параметры, метрики (accuracy, f1, precision, recall, ROC AUC),
+  модель и теги: data version, git_commit, train_md/test_md5
+- Локальный MLflow: данные в mlflow.db, артефакты моделей в mlruns/
+  Оба пути в .gitignore, в Git не попадают.
+
+## Установка и запуск
+
+```bash
+uv sync
+```
+```bash
+#восстановить данные из DVC remote (как в ДЗ 2)
+uv run dvc pull
+```
+
+```bash
+#создать все три эксперимента одной командой
+uv run python -m src.experiments
+```
+```bash
+#открыть MLflow UI
+uv run mlflow ui
+```
+
+UI: [http://127.0.0.1:5000](http://127.0.0.1:5000), эксперимент `wine-quality-hw3`.
+
+## Проверка кода
+
+```bash
+uv run pre-commit run --all-files
+uv run ruff check .
+```
+
+## Обновленная структура всего проекта после ДЗ №3
+
+```
+ml-project/
+├── pyproject.toml # зависимости и настройки Ruff
+├── uv.lock # зафиксированные версии
+├── .pre-commit-config.yaml # конфиг для pre-commit, запуск Ruff перед коммитом
+├── dvc.yaml # этапы пайплайна: get_data -> prepare -> train
+├── dvc.lock # хэши данных/параметров
+├── params.yaml # параметры этапов (data.version, prepare., train.)
+├── .dvc/ # конфиг DVC и remote
+├── src/
+│ ├── get_data.py # загрузка red/white по data.version
+│ ├── prepare.py # обучение данных и сохранение модели/артефактов
+│ └── train.py # обучение, artifacts/model.pkl, metrics.json
+│ └── experiments.py # baseline + 2 изменения, трекинг в MLflow
+├── data/
+│ ├── README.md # источник, признаки, target, версии
+│ ├── raw/ # DVC output, в Git не попадает
+│ └── prepared/ # DVC output, в Git не попадает
+├── artifacts/ # model.pkl, metrics.json (DVC output)
+├── mlflow.db              # локальный MLflow , в Git не попадает
+├── mlruns/                # артефакты моделей MLflow, в Git не попадает
+└── reports/
+    ├── hw-1.md # отчёт по ДЗ-1
+    ├── hw-2.md # отчёт по ДЗ-2
+    ├── hw-3.md # отчёт по ДЗ-3
+    └── images/ # скриншоты по домашним работам
+```
+
+## Итог по трём ДЗ
+
+- ДЗ-1: [tag `hw-1`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-1), отчёт в [`reports/hw-1.md`](reports/hw-1.md)
+- ДЗ-2: [tag `hw-2`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-2), отчёт в [`reports/hw-2.md`](reports/hw-2.md)
+- ДЗ-3: [tag `hw-3`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-3), отчёт в [`reports/hw-3.md`](reports/hw-3.md)
