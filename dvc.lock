@@ -56,14 +56,37 @@ stages:
       size: 2138
     params:
       params.yaml:
-        train.max_iter: 1000
+        train.max_iter: 500
         train.random_state: 42
     outs:
     - path: artifacts/metrics.json
       hash: md5
-      md5: 103cd22745eb0af0c62ed6b97f86ff45
-      size: 207
+      md5: 84d0d7f02f3d5c49dd87a7e6927025fd
+      size: 206
     - path: artifacts/model.pkl
       hash: md5
-      md5: a0bb300930f6c46daf018efeb333bcfe
+      md5: 94eb367ef9633f02b0d0124ddd902344
       size: 2081
+  evaluate:
+    cmd: uv run python -m src.evaluate
+    deps:
+    - path: artifacts/model.pkl
+      hash: md5
+      md5: 94eb367ef9633f02b0d0124ddd902344
+      size: 2081
+    - path: data/prepared/test.csv
+      hash: md5
+      md5: ba06ab19075d4c951834fd4d6083b5c2
+      size: 58676
+    - path: src/evaluate.py
+      hash: md5
+      md5: fc1ef3436f586c21f068d150b5bde48e
+      size: 2193
+    params:
+      params.yaml:
+        evaluate.threshold: 0.5
+    outs:
+    - path: reports/eval.json
+      hash: md5
+      md5: 49500afc1a427f2c6e6bfa1f4b3fbb4f
+      size: 378

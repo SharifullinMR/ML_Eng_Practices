@@ -223,3 +223,86 @@ ml-project/
 - ДЗ-1: [tag `hw-1`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-1), отчёт в [`reports/hw-1.md`](reports/hw-1.md)
 - ДЗ-2: [tag `hw-2`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-2), отчёт в [`reports/hw-2.md`](reports/hw-2.md)
 - ДЗ-3: [tag `hw-3`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-3), отчёт в [`reports/hw-3.md`](reports/hw-3.md)
+
+# ДЗ 4. Автоматизация ML-пайплайна
+
+### Что проделано:
+ Загрузка данных, подготовка, обучение и оценка модели объединены в один DVC-пайплайн.
+
+- Пайплайн занесён в dvc.yaml: get_data - prepare - train - evaluate. Добавлен этап evaluate
+- Параметры модели вынесены в yaml
+- src/evaluate рассчитает метрики модели на тестовой выборке и сохраняет в reports/eval.json.
+- uv run dvc repro без изменений ничего не пересчитывает, при изменении параметра
+  перезапускаются только зависящие от него этапы.
+
+## Установка и запуск
+
+```bash
+uv sync
+```
+```bash
+#восстановить данные из DVC remote (как в ДЗ 2)
+uv run dvc pull
+```
+```bash
+#граф пайплайна
+uv run dvc dag
+```
+```bash
+#весь пайплайн одной командой первыый запуск, когда ещё ни разу их не было
+uv run dvc repro
+```
+```bash
+#опция как выполнить все этапы заново принудительно даже если ничего не поменялось
+uv run dvc repro -f
+```
+```bash
+#метрики этапов train и evaluate
+uv run dvc metrics show
+```
+
+## Проверка кода
+
+```bash
+uv run pre-commit run --all-files
+```
+
+## Обновленная структура всего проекта после ДЗ №4
+
+```
+ml-project/
+├── pyproject.toml # зависимости и настройки Ruff
+├── uv.lock # зафиксированные версии
+├── .pre-commit-config.yaml # конфиг для pre-commit, запуск Ruff перед коммитом
+├── dvc.yaml # этапы пайплайна: get_data -> prepare -> train -> evaluate
+├── dvc.lock # хэши данных/параметров
+├── params.yaml # параметры этапов (data.version, prepare., train, evaluate)
+├── .dvc/ # конфиг DVC и remote
+├── src/
+│ ├── get_data.py # загрузка red/white по data.version
+│ ├── prepare.py # обучение данных и сохранение модели/артефактов
+│ └── train.py # обучение, artifacts/model.pkl, metrics.json
+│ └── experiments.py # baseline + 2 изменения, трекинг в MLflow
+| └── evaluate.py # оценка модели, report/eval.json
+├── data/
+│ ├── README.md # источник, признаки, target, версии
+│ ├── raw/ # DVC output, в Git не попадает
+│ └── prepared/ # DVC output, в Git не попадает
+├── artifacts/ # model.pkl, metrics.json (DVC output)
+├── mlflow.db              # локальный MLflow , в Git не попадает
+├── mlruns/                # артефакты моделей MLflow, в Git не попадает
+└── reports/
+    ├── hw-1.md # отчёт по ДЗ-1
+    ├── hw-2.md # отчёт по ДЗ-2
+    ├── hw-3.md # отчёт по ДЗ-3
+    ├── hw-3.md # отчёт по ДЗ-4
+    ├── eval.json # метрики этапа evaluate
+    └── images/ # скриншоты по домашним работам
+```
+
+## Итог по четырем ДЗ
+
+- ДЗ-1: [tag `hw-1`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-1), отчёт в [`reports/hw-1.md`](reports/hw-1.md)
+- ДЗ-2: [tag `hw-2`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-2), отчёт в [`reports/hw-2.md`](reports/hw-2.md)
+- ДЗ-3: [tag `hw-3`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-3), отчёт в [`reports/hw-3.md`](reports/hw-3.md)
+- ДЗ-4: [tag `hw-4`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-4), отчёт в [`reports/hw-4.md`](reports/hw-4.md)

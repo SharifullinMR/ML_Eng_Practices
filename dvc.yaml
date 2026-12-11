@@ -34,3 +34,15 @@ stages:
     metrics:
       - artifacts/metrics.json:
           cache: false
+
+  evaluate:
+    cmd: uv run python -m src.evaluate
+    deps:
+      - src/evaluate.py
+      - artifacts/model.pkl
+      - data/prepared/test.csv
+    params:
+      - evaluate.threshold
+    metrics:
+      - reports/eval.json:
+          cache: false
