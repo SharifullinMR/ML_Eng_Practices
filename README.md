@@ -321,7 +321,7 @@ ml-project/
 
 ## Собственный GitLab Runner
 
-pipeline выполняется на собственном runner
+pipeline выполняется на собственном runner.
 Установка и запуск:
 
 ```bash
@@ -344,8 +344,9 @@ uv run dvc repro
 
 ## Последний успешный pipeline
 
-- <вставить ссылку на последний успешный pipeline после первого запуска в GitLab>
+- https://gitlab.com/SharifullinMR/ml_eng_practices/-/pipelines/3213266349
 
+## Обновленная структура всего проекта после ДЗ №5
 ```
 ml-project/
 ├── pyproject.toml          # зависимости, настройки Ruff + конфиг pytest

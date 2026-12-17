@@ -25,9 +25,9 @@ Invoke-WebRequest -Uri "https://gitlab-runner-downloads.s3.amazonaws.com/latest/
 ```
 
 
-## Содержательные тесты
+## Тесты
 
-- **test_prepare_keeps_all** - prepare сохраняет все строки, схему и бинаризует таргет
+- **test_prepare_keeps_all** - проверка чистоту и полноту данных, верную бинаризацию таргета
 - **test_split_size_and_stratification** - размер теста и стратификация из params.yaml
 - **test_train_saves_model** - модель обучена с параметрами из конфига
 - **test_evaluate_scores_the_model_from_train** - evaluate оценивает именно ту модель, которую сохранил train
@@ -38,27 +38,25 @@ Invoke-WebRequest -Uri "https://gitlab-runner-downloads.s3.amazonaws.com/latest/
 
 ### 1. Успешный pipeline
 
-CI/CD - Pipelines: все три job зелёные:
+CI/CD - Pipelines: все три job
 
 ![pipeline](images/pipeline_HW-5.png)
 
 ### 2. GitLab experiment / run
 
-Analyze > Model experiments > эксперимент `wine-quality-ci`: run `smoke-train <job id>`
-с параметрами и метриками; на странице run — связь с CI job (pipeline, автор):
+Analyze - Model experiments - эксперимент **wine-quality-ci**
 
 ![experiment_run](images/experiment_run_HW-5.png)
 
-### 3. Метрики и артефакты run'а
+### 3. Метрики и артефакты run
 
-Параметры/метрики run'а и артефакты `model.pkl`, `metrics.json`, `eval.json`:
+Параметры/метрики run и артефакты model.pkl, metrics.json, eval.json
 
 ![run_artifacts](images/run_artifacts_HW-5.png)
 
 ### 4. Версия модели в Model registry
 
-Deploy > Model registry > модель `wine-quality` > версия `0.1.0`:
-метрики, описание использованного датасета и артефакты:
+Deploy - Model registry
 
 ![model_registry](images/model_registry_HW-5.png)
 
