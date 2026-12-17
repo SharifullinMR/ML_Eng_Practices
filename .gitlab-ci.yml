@@ -1,0 +1,59 @@
+# файл для конфигурация GitLab CI/CD
+
+stages:
+  - check
+  - train
+
+variables:
+  UV_LINK_MODE: copy
+  UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
+  MLFLOW_DISABLE_TELEMETRY: "true"
+  DVC_NO_ANALYTICS: "true"
+  MLFLOW_EXPERIMENT_NAME: "wine-quality-ci"
+  MLFLOW_MODEL_NAME: "wine-quality"
+  MLFLOW_MODEL_VERSION: "0.1.0"
+
+default:
+  # shell executor игнорирует image; образ зафиксирован на случай docker-runner
+  # (в docker-образе нет git — там перед uv sync нужно: apt-get install -y -qq git)
+  image: ghcr.io/astral-sh/uv:0.13.8-python3.12-trixie-slim
+  interruptible: true
+  before_script:
+    # pipeline работает на собственном runner (shell executor): git и uv уже установлены
+    - uv sync --frozen
+  after_script:
+    - uv cache prune --ci
+  cache:
+    key:
+      files:
+        - uv.lock
+    paths:
+      - .uv-cache
+
+lint:
+  stage: check
+  script:
+    - uv run pre-commit run --all-files
+
+test:
+  stage: check
+  script:
+    - uv run pytest -v
+
+smoke-train:
+  stage: train
+  needs: [lint, test]
+  variables:
+    # токен задаётся вручную в Settings > CI/CD > Variables (masked) и в репозитории не хранится;
+    # сам скрипт проверяет обе переменные и падает с понятной ошибкой, если их нет
+    MLFLOW_TRACKING_URI: "$CI_API_V4_URL/projects/$CI_PROJECT_ID/ml/mlflow"
+  script:
+    # тот же пайплайн, что и локально get_data - prepare - train - evaluate
+    - uv run dvc repro
+    - uv run python -m src.smoke_train
+  artifacts:
+    name: "smoke-train-$CI_JOB_ID"
+    expire_in: 30 days
+    paths:
+      - artifacts/metrics.json
+      - reports/eval.json

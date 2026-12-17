@@ -16,6 +16,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pre-commit>=4.0",
+    "pytest>=9.2.0",
 ]
 
 [tool.ruff]
@@ -24,3 +25,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

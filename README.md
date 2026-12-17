@@ -280,7 +280,7 @@ ml-project/
 ├── .dvc/ # конфиг DVC и remote
 ├── src/
 │ ├── get_data.py # загрузка red/white по data.version
-│ ├── prepare.py # обучение данных и сохранение модели/артефактов
+│ ├── prepare.py # подготовка данных и сохранение модели/артефактов
 │ └── train.py # обучение, artifacts/model.pkl, metrics.json
 │ └── experiments.py # baseline + 2 изменения, трекинг в MLflow
 | └── evaluate.py # оценка модели, report/eval.json
@@ -306,3 +306,89 @@ ml-project/
 - ДЗ-2: [tag `hw-2`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-2), отчёт в [`reports/hw-2.md`](reports/hw-2.md)
 - ДЗ-3: [tag `hw-3`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-3), отчёт в [`reports/hw-3.md`](reports/hw-3.md)
 - ДЗ-4: [tag `hw-4`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-4), отчёт в [`reports/hw-4.md`](reports/hw-4.md)
+
+# ДЗ 5. CI для ML-проекта
+
+### Что проделано:
+ Настроен GitLab CI проверки и короткое обучение датасета выполняются автоматически при каждом push
+
+- .gitlab-ci.yml: три job lint, test, smoke-train
+- lint это uv run pre-commit run --all-files, test  это uv run pytest
+- smoke-train это uv run dvc repro и  uv run python -m src.smoke_train
+- metrics.json и eval.json сохраняются как artifacts
+- pipeline выполняется на собственном GitLab Runner(т.к в GitLab иначе нужно подтверждать номер и ещё карту зарубежную) на локальной машине:
+- Тесты tests/ 4 теста для данных - полнота данных и обучение и для обучения - воспроизводимость обучения и оценки модели
+
+## Собственный GitLab Runner
+
+pipeline выполняется на собственном runner
+Установка и запуск:
+
+```bash
+mkdir C:\GitLab-Runner
+cd C:\GitLab-Runner
+Invoke-WebRequest -Uri "https://gitlab-runner-downloads.s3.amazonaws.com/latest/binaries/gitlab-runner-windows-amd64.exe" -OutFile gitlab-runner.exe
+.\gitlab-runner.exe register --non-interactive --url https://gitlab.com --token glrt-<мой токен> --executor shell
+.\gitlab-runner.exe verify
+.\gitlab-runner.exe run
+```
+
+## Локальный запуск тех же команд
+
+```bash
+uv sync
+uv run pre-commit run --all-files
+uv run pytest -v
+uv run dvc repro
+```
+
+## Последний успешный pipeline
+
+- <вставить ссылку на последний успешный pipeline после первого запуска в GitLab>
+
+```
+ml-project/
+├── pyproject.toml          # зависимости, настройки Ruff + конфиг pytest
+├── uv.lock                 # зафиксированные версии
+├── .pre-commit-config.yaml # конфиг для pre-commit, запуск Ruff перед коммитом
+├── .gitattributes          # reports/eval.json
+├── .gitlab-ci.yml          # pipeline GitLab CI
+├── dvc.yaml                # этапы пайплайна: get_data -> prepare -> train -> evaluate
+├── dvc.lock                # хэши данных/параметров
+├── params.yaml             # параметры этапов (data.version, prepare., train, evaluate)
+├── .dvc/                   # конфиг DVC и remote
+├── src/
+│ ├── get_data.py           # загрузка red/white по data.version
+│ ├── prepare.py            # подготовка данных: бинаризация таргета, сплит train/test
+│ ├── train.py              # обучение, artifacts/model.pkl, metrics.json
+│ ├── experiments.py        # baseline + 2 изменения, трекинг в локальном MLflow
+│ ├── evaluate.py           # оценка модели, reports/eval.json
+│ └── smoke_train.py        # run в GitLab MLflow + версия 0.1.0 в Model registry
+├── tests/                  # тесты для
+│ ├── conftest.py           #   синтетический датасет
+│ ├── test_data.py          #   2 теста этапа prepare
+│ └── test_train.py         #   2 теста этапов train и evaluate
+├── data/
+│ ├── README.md             # источник, признаки, target, версии
+│ ├── raw/                  # DVC output, в Git не попадает
+│ └── prepared/             # DVC output, в Git не попадает
+├── artifacts/              # model.pkl, metrics.json
+├── mlflow.db               # локальный MLflow (ДЗ-3), в Git не попадает
+├── mlruns/                 # артефакты моделей MLflow, в Git не попадает
+└── reports/
+    ├── hw-1.md             # отчёт по ДЗ-1
+    ├── hw-2.md             # отчёт по ДЗ-2
+    ├── hw-3.md             # отчёт по ДЗ-3
+    ├── hw-4.md             # отчёт по ДЗ-4
+    ├── hw-5.md             # отчёт по ДЗ-5
+    ├── eval.json           # метрики этапа evaluate
+    └── images/             # скриншоты по домашним работам
+```
+
+## Итог по пяти ДЗ
+
+- ДЗ-1: [tag `hw-1`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-1), отчёт в [`reports/hw-1.md`](reports/hw-1.md)
+- ДЗ-2: [tag `hw-2`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-2), отчёт в [`reports/hw-2.md`](reports/hw-2.md)
+- ДЗ-3: [tag `hw-3`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-3), отчёт в [`reports/hw-3.md`](reports/hw-3.md)
+- ДЗ-4: [tag `hw-4`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-4), отчёт в [`reports/hw-4.md`](reports/hw-4.md)
+- ДЗ-5: [tag `hw-5`](https://github.com/SharifullinMR/ML_Eng_Practices/tree/hw-5), отчёт в [`reports/hw-5.md`](reports/hw-5.md)
